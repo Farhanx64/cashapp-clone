@@ -1,0 +1,1 @@
+{"name":"cashapp-avatar-resolver","private":true,"type":"commonjs","engines":{"node":">=24"},"scripts":{"start":"node server.cjs"},"dependencies":{"@unavatar/core":"3.71.10"}}

@@ -1,0 +1,14 @@
+{
+  "name": "cashapp-clone",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*"
+    ]
+  },
+  "main": "worker.js"
+  // AVATAR_RESOLVER_URL and AVATAR_RESOLVER_TOKEN are Worker secrets (wrangler secret put ...), not committed.
+}
