@@ -103,11 +103,22 @@ Add `?hx=1` to the URL to force the iPhone haptics code path on a desktop browse
    AVATAR_RESOLVER_URL=<https URL of your resolver, optional>
    ```
 3. Deploy: `npm run deploy` (builds, runs the tests, then `wrangler deploy`).
-4. Optional photo lookups: run the resolver
-   ([setup](services/avatar-resolver/README.md)), then store its token as a Worker secret:
-   `npx wrangler secret put AVATAR_RESOLVER_TOKEN`.
 
-Without a resolver the app still works; profile pictures fall back to initials.
+### $Cashtag photos need your own resolver
+
+This repo does **not** use the author's photo service. The live demo's resolver is private and
+token-protected, and its address is not in this repository. To get real $Cashtag photos in your
+copy, run your own instance of the unavatar-based resolver:
+
+1. Set it up on a machine you control: [services/avatar-resolver](services/avatar-resolver/README.md)
+   (Node 24 + Chrome, `npm ci`, choose your own random `AVATAR_RESOLVER_TOKEN`, `npm start`).
+2. Expose it over HTTPS (for example a Cloudflare Tunnel) and put that URL in your `.env` as
+   `AVATAR_RESOLVER_URL`.
+3. Store the same token as a Worker secret: `npx wrangler secret put AVATAR_RESOLVER_TOKEN`.
+4. Redeploy with `npm run deploy`.
+
+Without a resolver the app still works: the Worker tries Cash App directly (usually refused) and
+profile pictures fall back to initials.
 
 ## Project structure
 
