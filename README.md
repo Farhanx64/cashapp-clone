@@ -131,3 +131,9 @@ tests/              unit tests (money, profile, avatar parsing)
   [`licenses/unavatar-MIT.txt`](licenses/unavatar-MIT.txt).
 - Design reference: the Cash App iOS app. All artwork in this repo is drawn in CSS/SVG; no Cash App
   assets are included.
+
+## License
+
+© 2026 Farhanx64. **All rights reserved.** This code is shared for viewing only; no license is
+granted to copy, modify, deploy, or redistribute it. See [LICENSE](LICENSE). The adapted
+unavatar code in `cashapp-avatar.js` keeps its original MIT license.
