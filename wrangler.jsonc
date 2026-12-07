@@ -9,6 +9,9 @@
       "/api/*"
     ]
   },
-  "main": "worker.js"
+  "main": "worker.js",
+  // Per-IP cap on uncached $Cashtag photo lookups (10 per minute), counted exactly in a Durable Object.
+  "durable_objects": { "bindings": [{ "name": "IP_LIMITER", "class_name": "IpLimiter" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["IpLimiter"] }]
   // AVATAR_RESOLVER_URL and AVATAR_RESOLVER_TOKEN are Worker secrets (wrangler secret put ...), not committed.
 }
