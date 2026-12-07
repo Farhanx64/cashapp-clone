@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { parseAmount, addMoney, subMoney, nextPin } from './money.js'
+import { mayLookup, noteLookup } from "./avatarCache.js"
 import { DEFAULT_PROFILE, cleanName, cleanTag, nameError, tagError, initial, cashtagAvatarUrl } from "./profile.js"
 
 const fmt = (n) => '$' + Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -90,12 +91,13 @@ function StatusBar({ dark }) {
 
 function Avatar({ p, size = 46 }) {
   const [failedUrl, setFailedUrl] = useState(null)
-  const url = p.icon || p.demo ? null : cashtagAvatarUrl(p.tag)
+  const tag = p.icon || p.demo ? null : cleanTag(p.tag)
+  const url = tag && mayLookup(tag) ? cashtagAvatarUrl(tag) : null
   return (
     <div className="av" style={{ background: p.color, color: p.fg, width: size, height: size, fontSize: size * 0.42 }}>
       {p.icon ? <Icon n={p.icon} s={size * 0.46} w={2.6} /> : p.name?.[0] || '$'}
       {url && failedUrl !== url && (
-        <img key={url} src={url} alt="" referrerPolicy="no-referrer" onError={() => setFailedUrl(url)} />
+        <img key={url} src={url} alt="" referrerPolicy="no-referrer" onLoad={() => noteLookup(tag, true)} onError={() => { noteLookup(tag, false); setFailedUrl(url) }} />
       )}
     </div>
   )
@@ -447,11 +449,13 @@ export default function App() {
   useEffect(() => save("cc_profile", profile), [profile])
   useEffect(() => {
     if (!profile.useTagPhoto || !tagUrl || tagOk === tagUrl) return
+    const tag = cleanTag(profile.tag)
+    if (!mayLookup(tag)) { flash(`No profile picture found for \$${profile.tag}`); return }
     let live = true
     const img = new Image()
     img.referrerPolicy = "no-referrer"
-    img.onload = () => live && setTagOk(tagUrl)
-    img.onerror = () => live && flash(`No profile picture found for \$${profile.tag}`)
+    img.onload = () => { noteLookup(tag, true); live && setTagOk(tagUrl) }
+    img.onerror = () => { noteLookup(tag, false); live && flash(`No profile picture found for \$${profile.tag}`) }
     img.src = tagUrl
     return () => { live = false }
   }, [profile.useTagPhoto, tagUrl])

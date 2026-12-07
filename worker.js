@@ -1,4 +1,21 @@
+import { DurableObject } from 'cloudflare:workers'
 import { extractAvatar } from './cashapp-avatar.js'
+
+export const LOOKUP_LIMIT = 10 // uncached lookups per IP
+export const LOOKUP_WINDOW = 60_000 // per minute
+
+// One instance per IP: an exact fixed-window counter.
+export class IpLimiter extends DurableObject {
+  async take() {
+    const now = Date.now()
+    let w = (await this.ctx.storage.get('w')) || { start: now, n: 0 }
+    if (now - w.start >= LOOKUP_WINDOW) w = { start: now, n: 0 }
+    if (w.n >= LOOKUP_LIMIT) return false
+    w.n++
+    await this.ctx.storage.put('w', w)
+    return true
+  }
+}
 
 export default {
   async fetch(request, env, ctx) {
@@ -10,6 +27,12 @@ export default {
     const key = new Request(`${url.origin}/api/avatar/${tag}?source=${env.AVATAR_RESOLVER_URL ? 'node-v1' : 'direct-v2'}`)
     const cached = await caches.default.match(key)
     if (cached) return cached
+    // Per-IP limit on uncached lookups (cache hits above are free and never counted).
+    if (env.IP_LIMITER) {
+      const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
+      const stub = env.IP_LIMITER.get(env.IP_LIMITER.idFromName(ip))
+      if (!(await stub.take())) return new Response('Too many lookups', { status: 429, headers: { 'Cache-Control': 'no-store', 'Retry-After': '60' } })
+    }
     if (env.AVATAR_RESOLVER_URL && env.AVATAR_RESOLVER_TOKEN) {
       try {
         const upstream = await fetch(`${env.AVATAR_RESOLVER_URL}/avatar/${tag}`, {
