@@ -71,6 +71,10 @@ App ──► /api/avatar/<tag> ──► Cloudflare Worker ──► avatar res
   [`@unavatar/core`](https://github.com/microlinkhq/unavatar). It requires a bearer token, uses a
   constant-time token comparison, caps image size at 2 MiB and caches results.
 - Sample contacts are flagged `demo: true` so the demo never looks up real people's photos.
+- Lookup limits (added 2026-12-07, PR #1): the browser skips tags that failed in the last 24 h and
+  caps new lookups at 15 a day; the Worker allows 10 uncached lookups a minute per IP, counted
+  exactly with a Durable Object (Cloudflare's rate-limit binding never denied a request in testing).
+  Cache hits are never counted.
 
 ## Tech stack
 
